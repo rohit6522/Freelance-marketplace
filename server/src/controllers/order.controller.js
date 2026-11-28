@@ -1,4 +1,4 @@
-import { Order, Gig, Payment, Review, ORDER_STATUSES,User  } from "../models/index.js";
+import { Order, Gig, Payment, Review, ORDER_STATUSES, User } from "../models/index.js";
 import { ApiError } from "../utils/ApiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { pick } from "../utils/pick.js";
@@ -8,6 +8,7 @@ import { applyTransition, revisionsLeft, nextStatusesFor } from "../services/ord
 import { recalcGigStats, recalcFreelancerStats } from "../services/rating.service.js";
 import { notifyOrderUpdated } from "../realtime/socket.js";
 import { notifyOrderNotification } from "../services/notification.service.js";
+import { generateInvoicePdf } from "../services/invoice.service.js";
 
 const csv = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
 
@@ -17,7 +18,8 @@ async function loadOrder(id, user, session) {
   const order = await Order.findById(id).session(session || null);
   if (!order) throw new ApiError(404, "Order not found");
   const uid = String(user._id);
-  const role = String(order.client) === uid ? "client" : String(order.freelancer) === uid ? "freelancer" : null;
+  const isAdmin = user.role === "admin";
+  const role = String(order.client) === uid ? "client" : String(order.freelancer) === uid ? "freelancer" : isAdmin ? "admin" : null;
   if (!role) throw new ApiError(404, "Order not found");
   return { order, role };
 }
@@ -178,6 +180,29 @@ export const getOrder = asyncHandler(async (req, res) => {
       canReview: role === "client" && order.status === "completed" && !review,
     },
   });
+});
+
+// ---------------------------------------------------------------------------
+// GET /api/orders/:id/invoice  (PDF Invoice generation)
+// ---------------------------------------------------------------------------
+export const getOrderInvoice = asyncHandler(async (req, res) => {
+  const { order } = await loadOrder(req.params.id, req.user);
+
+  await order.populate([
+    { path: "gig", select: "title category subcategory" },
+    { path: "client", select: "firstName lastName email companyName" },
+    { path: "freelancer", select: "firstName lastName email professionalTitle sellerLevel" },
+  ]);
+
+  const payment = await Payment.findOne({ order: order._id }).lean();
+
+  const pdfBuffer = await generateInvoicePdf(order, payment);
+
+  const filename = `gigcraft-invoice-${order.orderNumber || order._id}.pdf`;
+  res.setHeader("Content-Type", "application/pdf");
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.setHeader("Content-Length", pdfBuffer.length);
+  res.end(pdfBuffer);
 });
 
 // ---------------------------------------------------------------------------

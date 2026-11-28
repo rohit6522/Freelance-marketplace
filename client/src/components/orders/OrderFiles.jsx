@@ -24,7 +24,7 @@ function FileCard({ file, hint }) {
 
 export default function OrderFiles({ order }) {
   const groups = [
-    ...order.deliveries.map((d, i) => ({
+    ...(order.deliveries || []).map((d, i) => ({
       key: d._id || `d-${i}`,
       title: `Delivery #${i + 1}`,
       sub: dateTime(d.deliveredAt),

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+import toast from "react-hot-toast";
 import Avatar from "../ui/Avatar";
 import Icon from "../ui/Icon";
 import MessageThread from "../messaging/MessageThread";
@@ -9,6 +10,7 @@ import OrderFiles from "./OrderFiles";
 import OrderActions from "./OrderActions";
 import OrderReview from "./OrderReview";
 import { conversationService } from "../../services/conversationService";
+import { orderService } from "../../services/orderService";
 import { ORDER_STATUS, fullName, money } from "../../utils/format";
 import { useRealtime } from "../../hooks/useRealtime";
 
@@ -26,7 +28,20 @@ export default function OrderDetail({ data, role, onChanged }) {
   const client = order.client;
   const [conversationId, setConversationId] = useState(null);
   const [convoError, setConvoError] = useState("");
-    const { connected } = useRealtime();
+  const [downloadingInvoice, setDownloadingInvoice] = useState(false);
+  const { connected } = useRealtime();
+
+  const handleDownloadInvoice = async () => {
+    setDownloadingInvoice(true);
+    try {
+      await orderService.downloadInvoice(order._id, order.orderNumber);
+      toast.success("Invoice PDF downloaded!");
+    } catch (err) {
+      toast.error(err.message || "Failed to download invoice");
+    } finally {
+      setDownloadingInvoice(false);
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -65,9 +80,21 @@ export default function OrderDetail({ data, role, onChanged }) {
             <span className="font-code-sm text-code-sm px-space-xs py-0.5 bg-surface-container font-bold text-on-surface">ID: {order.orderNumber}</span>
             <OrderStatusChip status={order.status} role={role} />
           </div>
-          <span className="font-code-sm text-code-sm text-on-surface-variant">
-            INITIATED: {new Date(order.createdAt).toISOString().replace("T", " // ").slice(0, 22)} UTC
-          </span>
+          <div className="flex flex-wrap items-center gap-space-sm">
+            <button
+              type="button"
+              disabled={downloadingInvoice}
+              onClick={handleDownloadInvoice}
+              className="bg-surface-container-high hover:bg-surface-container-highest text-primary border border-primary/40 px-space-sm py-1 font-label-sm text-label-sm uppercase font-bold tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+              title="Download Tax Invoice & Escrow Receipt (PDF)"
+            >
+              <Icon name={downloadingInvoice ? "hourglass_top" : "receipt_long"} className="text-body-sm" />
+              {downloadingInvoice ? "Generating..." : "Download Invoice"}
+            </button>
+            <span className="font-code-sm text-code-sm text-on-surface-variant">
+              INITIATED: {new Date(order.createdAt).toISOString().replace("T", " // ").slice(0, 22)} UTC
+            </span>
+          </div>
         </div>
         <div>
           <h2 className="font-headline-lg text-headline-lg text-on-surface uppercase tracking-tight">

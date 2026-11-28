@@ -1,6 +1,6 @@
 import { Router } from "express";
 import {
-  createOrder, listOrders, getOrder, acceptOrder, deliverOrder,
+  createOrder, listOrders, getOrder, getOrderInvoice, acceptOrder, deliverOrder,
   requestRevision, completeOrder, cancelOrder, raiseDispute,
 } from "../controllers/order.controller.js";
 import { protect, authorize } from "../middleware/auth.js";
@@ -16,6 +16,7 @@ router.use(protect);
 router.post("/", authorize("client"), createOrderRules, validate, createOrder);
 router.get("/", listOrdersRules, validate, listOrders);
 router.get("/:id", idRule, validate, getOrder);
+router.get("/:id/invoice", idRule, validate, getOrderInvoice);
 
 router.post("/:id/accept", authorize("freelancer"), idRule, validate, acceptOrder);
 router.post("/:id/deliver", authorize("freelancer"), idRule, deliverRules, validate, deliverOrder);
