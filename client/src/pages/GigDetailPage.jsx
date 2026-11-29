@@ -351,8 +351,8 @@ export default function GigDetailPage() {
                     <tr className="bg-surface-container-low text-on-surface uppercase font-label-sm text-label-sm">
                       <th className="p-space-md">Parameters</th>
                       {TIERS.map((t) => (
-                        <th key={t} className={`p-space-md ${t === "standard" ? "bg-primary-fixed text-on-primary-fixed" : "bg-surface-container"}`}>
-                          {TIER_LABELS[t]}
+                        <th key={t} className={`p-space-md transition-colors ${t === tier ? "bg-primary-fixed text-on-primary-fixed ring-2 ring-primary" : "bg-surface-container"}`}>
+                          <span className="font-bold">{TIER_LABELS[t]}</span>
                           <div className="font-headline-sm text-headline-sm font-bold mt-1">{money(gig.packages[t].price)}</div>
                         </th>
                       ))}
@@ -366,7 +366,7 @@ export default function GigDetailPage() {
                       <tr key={label} className={r % 2 ? "bg-surface-container-low/40" : "bg-surface-container-lowest"}>
                         <td className="p-space-md font-bold text-on-surface">{label}</td>
                         {TIERS.map((t) => (
-                          <td key={t} className={`p-space-md ${t === "standard" ? "bg-primary-fixed-dim/20 font-bold text-primary" : "bg-surface-container text-on-surface-variant"}`}>
+                          <td key={t} className={`p-space-md transition-colors ${t === tier ? "bg-primary-fixed-dim/20 font-bold text-primary" : "bg-surface-container text-on-surface-variant"}`}>
                             {fn(gig.packages[t])}
                           </td>
                         ))}
@@ -378,7 +378,7 @@ export default function GigDetailPage() {
                         {TIERS.map((t) => {
                           const has = gig.packages[t].features.includes(f);
                           return (
-                            <td key={t} className={`p-space-md font-bold ${t === "standard" ? "bg-primary-fixed-dim/20" : "bg-surface-container"} ${has ? "text-primary" : "text-outline-variant"}`}>
+                            <td key={t} className={`p-space-md font-bold transition-colors ${t === tier ? "bg-primary-fixed-dim/20" : "bg-surface-container"} ${has ? "text-primary" : "text-outline-variant"}`}>
                               {has ? "✓ Included" : "—"}
                             </td>
                           );
@@ -388,14 +388,16 @@ export default function GigDetailPage() {
                     <tr className="bg-surface-container-low">
                       <td className="p-space-md" />
                       {TIERS.map((t) => (
-                        <td key={t} className={`p-space-md ${t === "standard" ? "bg-primary-fixed" : "bg-surface-container"}`}>
+                        <td key={t} className={`p-space-md transition-colors ${t === tier ? "bg-primary-fixed" : "bg-surface-container"}`}>
                           <button
                             type="button" onClick={() => selectTier(t)}
-                            className={`w-full font-label-sm text-label-sm uppercase py-2 font-bold transition-colors ${
-                              t === "standard" ? "bg-primary text-on-primary hover:bg-primary-container" : "bg-surface-container-highest text-on-surface hover:bg-on-surface hover:text-surface"
+                            className={`w-full font-label-sm text-label-sm uppercase py-2.5 font-bold transition-all shadow-sm ${
+                              t === tier
+                                ? "bg-primary text-on-primary hover:bg-primary-container shadow-md"
+                                : "bg-surface-container-highest text-on-surface hover:bg-on-surface hover:text-surface"
                             }`}
                           >
-                            Select {TIER_LABELS[t]}
+                            {t === tier ? `✓ Selected ${TIER_LABELS[t]}` : `Select ${TIER_LABELS[t]}`}
                           </button>
                         </td>
                       ))}
@@ -443,18 +445,29 @@ export default function GigDetailPage() {
           {/* RIGHT (sticky) */}
           <aside className="lg:col-span-4 flex flex-col gap-space-lg lg:sticky lg:top-[7.5rem]">
             <div className="bg-surface-container-lowest p-space-lg shadow-sm">
-              <div className="grid grid-cols-3 bg-surface-container mb-space-md" role="tablist" aria-label="Packages">
-                {TIERS.map((t) => (
-                  <button
-                    key={t} type="button" role="tab" aria-selected={tier === t} onClick={() => setTier(t)}
-                    className={`py-space-sm px-1 text-center font-label-sm text-label-sm font-bold uppercase transition-colors ${
-                      tier === t ? "bg-surface-container-lowest text-primary" : "text-on-surface-variant hover:text-on-surface"
-                    }`}
-                  >
-                    {TIER_LABELS[t]}
-                    <span className={`block font-code-sm text-code-sm ${tier === t ? "text-primary font-bold" : "text-on-surface"}`}>{money(gig.packages[t].price)}</span>
-                  </button>
-                ))}
+              <div className="grid grid-cols-3 bg-surface-container p-1 gap-1 border border-outline-variant mb-space-md" role="tablist" aria-label="Packages">
+                {TIERS.map((t) => {
+                  const isSelected = tier === t;
+                  return (
+                    <button
+                      key={t}
+                      type="button"
+                      role="tab"
+                      aria-selected={isSelected}
+                      onClick={() => setTier(t)}
+                      className={`py-space-sm px-1 text-center font-label-sm text-label-sm font-bold uppercase transition-all duration-150 cursor-pointer ${
+                        isSelected
+                          ? "bg-primary text-on-primary shadow-md border-b-2 border-emerald-300"
+                          : "bg-surface-container-low text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+                      }`}
+                    >
+                      <span className="block leading-tight">{TIER_LABELS[t]}</span>
+                      <span className={`block font-code-sm text-code-sm mt-0.5 ${isSelected ? "text-emerald-100 font-bold" : "text-on-surface"}`}>
+                        {money(gig.packages[t].price)}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="mb-space-lg">
