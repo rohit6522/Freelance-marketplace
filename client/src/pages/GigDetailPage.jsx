@@ -78,6 +78,7 @@ export default function GigDetailPage() {
   const level = LEVELS[profile.sellerLevel] || LEVELS.rising;
   const pkg = gig.packages[tier];
   const isOwner = user && String(user._id) === String(gig.freelancer);
+  const isFreelancer = user && user.role === "freelancer";
   const images = gig.images || [];
   const allFeatures = [...new Set(TIERS.flatMap((t) => gig.packages[t].features))];
   const sellerName = fullName(seller);
@@ -138,6 +139,23 @@ export default function GigDetailPage() {
           }),
         }}
       />
+      {/* Owner preview alert */}
+      {isOwner && (
+        <div className="w-full bg-emerald-500/10 border-b border-emerald-500/30 py-2.5 px-margin-sm lg:px-margin">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-code-sm text-code-sm text-emerald-400 font-bold">
+              <Icon name="visibility" className="text-body-sm" />
+              <span>SELLER PREVIEW // You are viewing your own published gig as clients see it</span>
+            </div>
+            <Link
+              to={`/my-gigs/edit/${gig._id}`}
+              className="bg-primary hover:bg-primary-container text-on-primary px-3 py-1 font-label-sm text-label-sm uppercase font-bold flex items-center gap-1 transition-colors"
+            >
+              <Icon name="edit" className="text-body-sm" /> Edit This Gig
+            </Link>
+          </div>
+        </div>
+      )}
       {/* Breadcrumb strip */}
       <div className="w-full bg-surface-container-low py-space-xs">
         <div className="max-w-7xl mx-auto px-margin-sm lg:px-margin flex items-center justify-between">
@@ -212,12 +230,30 @@ export default function GigDetailPage() {
                 <Icon name="bookmark" filled={saved} className="text-body-md" />
                 {saved ? "Saved" : "Save"}
               </button>
-              <button
-                type="button" onClick={contactSeller} disabled={isOwner}
-                className="flex-1 sm:flex-initial bg-primary text-on-primary font-label-md text-label-md uppercase tracking-wider px-space-lg py-2.5 hover:bg-primary-container font-bold flex items-center justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                <Icon name="mail" className="text-body-md" /> Contact Seller
-              </button>
+              {isOwner ? (
+                <Link
+                  to={`/my-gigs/edit/${gig._id}`}
+                  className="flex-1 sm:flex-initial bg-primary text-on-primary font-label-md text-label-md uppercase tracking-wider px-space-lg py-2.5 hover:bg-primary-container font-bold flex items-center justify-center gap-1"
+                >
+                  <Icon name="edit" className="text-body-md" /> Edit Gig
+                </Link>
+              ) : isFreelancer ? (
+                <button
+                  type="button"
+                  disabled
+                  title="Client account required to message sellers or place orders"
+                  className="flex-1 sm:flex-initial bg-surface-container-high text-on-surface-variant font-label-md text-label-sm uppercase tracking-wider px-space-md py-2.5 border border-outline flex items-center justify-center gap-1 opacity-75 cursor-not-allowed"
+                >
+                  <Icon name="storefront" className="text-body-sm" /> Freelancer View
+                </button>
+              ) : (
+                <button
+                  type="button" onClick={contactSeller}
+                  className="flex-1 sm:flex-initial bg-primary text-on-primary font-label-md text-label-md uppercase tracking-wider px-space-lg py-2.5 hover:bg-primary-container font-bold flex items-center justify-center gap-1"
+                >
+                  <Icon name="mail" className="text-body-md" /> Contact Seller
+                </button>
+              )}
             </div>
           </div>
         </header>
@@ -449,19 +485,58 @@ export default function GigDetailPage() {
                 </ul>
 
                 <div className="space-y-space-sm">
-                  <button
-                    type="button" onClick={onContinue} disabled={ctaDisabled}
-                    className="w-full bg-primary text-on-primary font-headline-sm text-headline-sm uppercase tracking-wider py-space-md font-bold hover:bg-primary-container shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-                  >
-                    {ctaLabel}
-                    {!ctaDisabled && <Icon name="arrow_forward" className="text-headline-sm" />}
-                  </button>
-                  <button
-                    type="button" onClick={() => compareRef.current?.scrollIntoView({ behavior: "smooth" })}
-                    className="w-full bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider py-space-sm font-bold hover:bg-surface-container-highest"
-                  >
-                    Compare Packages
-                  </button>
+                  {isOwner ? (
+                    <div className="space-y-space-xs">
+                      <Link
+                        to={`/my-gigs/edit/${gig._id}`}
+                        className="w-full bg-primary text-on-primary font-headline-sm text-headline-sm uppercase tracking-wider py-space-md font-bold hover:bg-primary-container shadow-sm flex items-center justify-center gap-2 text-center"
+                      >
+                        <Icon name="edit" className="text-headline-sm" /> Edit This Gig
+                      </Link>
+                      <Link
+                        to="/my-gigs"
+                        className="w-full bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider py-space-sm font-bold hover:bg-surface-container-highest flex items-center justify-center gap-2 text-center"
+                      >
+                        <Icon name="dashboard" className="text-body-sm" /> Back to My Gigs
+                      </Link>
+                      <p className="text-center font-code-sm text-code-sm text-on-surface-variant pt-1">
+                        You own this gig // Client checkout is hidden
+                      </p>
+                    </div>
+                  ) : isFreelancer ? (
+                    <div className="space-y-space-xs">
+                      <div className="p-space-md bg-surface-container-low border border-outline-variant text-center space-y-1">
+                        <div className="flex items-center justify-center gap-1.5 font-code-sm text-code-sm text-primary font-bold uppercase">
+                          <Icon name="storefront" className="text-body-sm" /> Freelancer Mode Active
+                        </div>
+                        <p className="font-body-sm text-body-sm text-on-surface-variant">
+                          You are browsing this gig as a seller. Switch to a Client account to place orders or message freelancers.
+                        </p>
+                      </div>
+                      <button
+                        type="button" onClick={() => compareRef.current?.scrollIntoView({ behavior: "smooth" })}
+                        className="w-full bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider py-space-sm font-bold hover:bg-surface-container-highest"
+                      >
+                        Compare Package Specs
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <button
+                        type="button" onClick={onContinue} disabled={ctaDisabled}
+                        className="w-full bg-primary text-on-primary font-headline-sm text-headline-sm uppercase tracking-wider py-space-md font-bold hover:bg-primary-container shadow-sm flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {ctaLabel}
+                        {!ctaDisabled && <Icon name="arrow_forward" className="text-headline-sm" />}
+                      </button>
+                      <button
+                        type="button" onClick={() => compareRef.current?.scrollIntoView({ behavior: "smooth" })}
+                        className="w-full bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider py-space-sm font-bold hover:bg-surface-container-highest"
+                      >
+                        Compare Packages
+                      </button>
+                    </>
+                  )}
                 </div>
 
                 <div className="mt-space-md bg-surface-container-low p-space-sm text-center font-code-sm text-code-sm text-on-surface-variant uppercase font-bold">

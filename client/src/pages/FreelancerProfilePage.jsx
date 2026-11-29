@@ -57,6 +57,7 @@ export default function FreelancerProfilePage() {
   const level = LEVELS[profile.sellerLevel] || LEVELS.rising;
   const name = fullName(freelancer);
   const isOwner = user && String(user._id) === String(freelancer._id);
+  const isFreelancer = user && user.role === "freelancer";
 
   const contact = async () => {
     if (!user) return navigate("/login", { state: { from: location } });
@@ -106,6 +107,24 @@ export default function FreelancerProfilePage() {
           <span className="hidden sm:inline">MEMBER SINCE: <strong className="text-white uppercase">{monthYear(freelancer.createdAt)}</strong></span>
         </div>
       </div>
+
+      {/* Owner preview alert */}
+      {isOwner && (
+        <div className="w-full bg-emerald-500/10 border-b border-emerald-500/30 py-2.5 px-margin-sm lg:px-margin">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-code-sm text-code-sm text-emerald-400 font-bold">
+              <Icon name="visibility" className="text-body-sm" />
+              <span>PUBLIC PROFILE PREVIEW // This is how clients and buyers see your profile</span>
+            </div>
+            <Link
+              to="/settings"
+              className="bg-primary hover:bg-primary-container text-on-primary px-3 py-1 font-label-sm text-label-sm uppercase font-bold flex items-center gap-1 transition-colors"
+            >
+              <Icon name="edit" className="text-body-sm" /> Edit Profile
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Hero */}
       <section className="w-full bg-surface-container-lowest border-b border-outline-variant">
@@ -158,7 +177,24 @@ export default function FreelancerProfilePage() {
                 </div>
               )}
               {isOwner ? (
-                <p className="font-body-sm text-body-sm text-on-surface-variant">This is your public profile.</p>
+                <div className="flex flex-col gap-2">
+                  <p className="font-body-sm text-body-sm text-on-surface-variant">This is your public seller profile.</p>
+                  <Link
+                    to="/settings"
+                    className="w-full bg-primary text-on-primary py-2.5 px-space-md font-label-md text-label-md uppercase tracking-wider hover:bg-primary-container flex items-center justify-center gap-space-xs font-bold"
+                  >
+                    <Icon name="edit" className="text-[18px]" /> Edit Profile
+                  </Link>
+                </div>
+              ) : isFreelancer ? (
+                <div className="p-space-sm bg-surface-container border border-outline-variant text-center space-y-1">
+                  <span className="font-code-sm text-code-sm text-primary font-bold uppercase flex items-center justify-center gap-1">
+                    <Icon name="storefront" className="text-[16px]" /> Freelancer View
+                  </span>
+                  <p className="font-body-sm text-body-sm text-on-surface-variant">
+                    You are viewing a fellow freelancer's portfolio. Client account required to hire.
+                  </p>
+                </div>
               ) : (
                 <button
                   type="button" onClick={contact}
