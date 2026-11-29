@@ -113,6 +113,12 @@ export function notifyMessagesRead({ conversationId, readerId, to, upTo }) {
   });
 }
 
+// Emits an in-app notification in real time to the target user's private room
+export function emitNotification(userId, notification) {
+  if (!io || !userId) return;
+  io.to(room(userId)).emit("notification:new", notification);
+}
+
 // Existing sockets were authenticated with the old password, so drop them when it changes
 export function disconnectUser(userId) {
   io?.in(room(userId)).disconnectSockets(true);

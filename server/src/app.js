@@ -23,6 +23,7 @@ import favoriteRoutes from "./routes/favorite.routes.js";
 import conversationRoutes from "./routes/conversation.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import adminRoutes from "./routes/admin.routes.js";
+import notificationRoutes from "./routes/notification.routes.js";
 import compression from "compression";
 import publicRoutes from "./routes/public.routes.js";
 import { getRobots, getSitemap, getSeoMetadata, renderSpaWithSeo } from "./controllers/seo.controller.js";
@@ -109,6 +110,7 @@ app.use("/api/favorites", favoriteRoutes);
 app.use("/api/conversations", conversationRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/admin", adminRoutes);
+app.use("/api/notifications", notificationRoutes);
 app.use("/api/public", publicRoutes);
 app.get("/api/public/seo", getSeoMetadata);
 

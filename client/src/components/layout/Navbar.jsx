@@ -4,6 +4,7 @@ import Logo from "../ui/Logo";
 import Icon from "../ui/Icon";
 import SearchBox from "./SearchBox";
 import UserMenu from "./UserMenu";
+import NotificationDropdown from "./NotificationDropdown";
 import ThemeToggle from "../ui/ThemeToggle";
 import InstallAppButton from "../ui/InstallAppButton";
 import { useAuth } from "../../hooks/useAuth";
@@ -58,7 +59,11 @@ export default function Navbar() {
   const links = [
     { to: "/explore", label: "Explore Gigs", show: true },
     { to: "/orders", label: "My Orders", show: Boolean(user) && !isAdmin },
-    { to: "/messages", label: "Messages", show: Boolean(user) && !isAdmin },
+    {
+      to: "/messages",
+      label: unread > 0 ? `Messages (${unread})` : "Messages",
+      show: Boolean(user) && !isAdmin,
+    },
     { to: "/dashboard", label: "Switch to Selling", show: user?.role === "freelancer" },
     { to: "/dashboard", label: "Admin Panel", show: isAdmin },
   ].filter((l) => l.show);
@@ -83,14 +88,7 @@ export default function Navbar() {
           <ThemeToggle />
           {user ? (
             <>
-              <Link
-                to="/messages"
-                aria-label={unread ? `${unread} unread messages` : "Messages"}
-                className="relative p-1 text-on-surface-variant hover:text-on-surface transition-colors"
-              >
-                <Icon name="notifications" className="text-body-lg" />
-                {unread > 0 && <span className="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full" />}
-              </Link>
+              <NotificationDropdown />
               <UserMenu />
             </>
           ) : (

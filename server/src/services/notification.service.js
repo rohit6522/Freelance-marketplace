@@ -1,10 +1,33 @@
-import { User, Gig } from "../models/index.js";
+import { User, Gig, Notification } from "../models/index.js";
 import { env } from "../config/env.js";
 import { sendEmail } from "./email.service.js";
 import { orderNotificationEmail, newMessageEmail } from "./emailTemplates.js";
+import { emitNotification } from "../realtime/socket.js";
 
 /**
- * Asynchronously notify participants about an order status change via email.
+ * Creates an in-app notification in MongoDB and broadcasts it via Socket.IO.
+ */
+export async function createInAppNotification({ userId, type, title, message, link = "/orders", metadata = {} }) {
+  try {
+    if (!userId) return null;
+    const notification = await Notification.create({
+      user: userId,
+      type,
+      title,
+      message,
+      link,
+      metadata,
+    });
+    emitNotification(userId, notification);
+    return notification;
+  } catch (err) {
+    console.warn("[notification] In-app notification creation error:", err.message);
+    return null;
+  }
+}
+
+/**
+ * Asynchronously notify participants about an order status change via both in-app notification and email.
  */
 export async function notifyOrderNotification(order, status, actionDetails = null) {
   try {
@@ -17,18 +40,97 @@ export async function notifyOrderNotification(order, status, actionDetails = nul
       Gig.findById(order.gig).select("title").lean(),
     ]);
 
-    const gigTitle = gig?.title || order.packageSnapshot?.name || "Custom Order";
-    const orderUrl = `${env.clientUrl}/orders/${order._id}`;
-    const price = order.packageSnapshot?.price || 0;
+    const gigTitle = gig?.title || order.packageSnapshot?.title || "Custom Order";
+    const orderUrl = `${env.clientUrl}/orders?order=${order._id}`;
+    const price = order.packageSnapshot?.price || order.price || 0;
+    const formattedPrice = `INR ${Number(price).toLocaleString("en-IN")}`;
 
-    // Determine target recipient based on event
+    // 1. IN-APP NOTIFICATIONS
+    if (status === "created" && freelancer) {
+      createInAppNotification({
+        userId: freelancer._id,
+        type: "order_created",
+        title: `New Order Placed: #${order.orderNumber}`,
+        message: `${client?.firstName || "A client"} placed an order for "${gigTitle}" (${formattedPrice}).`,
+        link: `/orders?order=${order._id}`,
+        metadata: { orderId: order._id, orderNumber: order.orderNumber },
+      }).catch(() => {});
+    } else if (status === "accepted" && client) {
+      createInAppNotification({
+        userId: client._id,
+        type: "order_accepted",
+        title: `Order Accepted: #${order.orderNumber}`,
+        message: `${freelancer?.firstName || "Seller"} accepted your order. The delivery countdown has started!`,
+        link: `/orders?order=${order._id}`,
+        metadata: { orderId: order._id, orderNumber: order.orderNumber },
+      }).catch(() => {});
+    } else if (status === "delivered" && client) {
+      createInAppNotification({
+        userId: client._id,
+        type: "order_delivered",
+        title: `Work Delivered: #${order.orderNumber}`,
+        message: `${freelancer?.firstName || "Seller"} has delivered files. Please inspect and approve or request a revision.`,
+        link: `/orders?order=${order._id}`,
+        metadata: { orderId: order._id, orderNumber: order.orderNumber },
+      }).catch(() => {});
+    } else if (status === "revision_requested" && freelancer) {
+      createInAppNotification({
+        userId: freelancer._id,
+        type: "order_revision",
+        title: `Revision Requested: #${order.orderNumber}`,
+        message: `${client?.firstName || "Client"} requested a revision: "${(actionDetails?.message || "").slice(0, 100)}"`,
+        link: `/orders?order=${order._id}`,
+        metadata: { orderId: order._id, orderNumber: order.orderNumber },
+      }).catch(() => {});
+    } else if (status === "completed" && freelancer) {
+      createInAppNotification({
+        userId: freelancer._id,
+        type: "order_completed",
+        title: `Funds Released: #${order.orderNumber}`,
+        message: `Milestone approved! ${formattedPrice} has been released from escrow for order #${order.orderNumber}.`,
+        link: `/orders?order=${order._id}`,
+        metadata: { orderId: order._id, orderNumber: order.orderNumber },
+      }).catch(() => {});
+    } else if (status === "cancelled") {
+      if (client) {
+        createInAppNotification({
+          userId: client._id,
+          type: "order_cancelled",
+          title: `Order Cancelled: #${order.orderNumber}`,
+          message: `Order #${order.orderNumber} was cancelled and escrow refund was issued.`,
+          link: `/orders?order=${order._id}`,
+          metadata: { orderId: order._id, orderNumber: order.orderNumber },
+        }).catch(() => {});
+      }
+      if (freelancer) {
+        createInAppNotification({
+          userId: freelancer._id,
+          type: "order_cancelled",
+          title: `Order Cancelled: #${order.orderNumber}`,
+          message: `Order #${order.orderNumber} was cancelled.`,
+          link: `/orders?order=${order._id}`,
+          metadata: { orderId: order._id, orderNumber: order.orderNumber },
+        }).catch(() => {});
+      }
+    } else if (status === "disputed") {
+      const otherId = String(actionDetails?.raisedBy) === String(order.client) ? order.freelancer : order.client;
+      createInAppNotification({
+        userId: otherId,
+        type: "order_disputed",
+        title: `Dispute Raised: #${order.orderNumber}`,
+        message: `A dispute was raised for order #${order.orderNumber}. Funds are locked in escrow under admin review.`,
+        link: `/orders?order=${order._id}`,
+        metadata: { orderId: order._id, orderNumber: order.orderNumber },
+      }).catch(() => {});
+    }
+
+    // 2. EMAIL NOTIFICATIONS (governed by user.emailNotifications)
     let target = null;
     if (status === "created" || status === "revision_requested" || status === "completed") {
       target = freelancer;
     } else if (status === "accepted" || status === "delivered") {
       target = client;
     } else if (status === "cancelled") {
-      // For cancellation, notify both participants if available
       const recipients = [client, freelancer].filter(
         (u) => u && u.email && u.emailNotifications !== false
       );

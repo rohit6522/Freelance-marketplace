@@ -4,7 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { pick } from "../utils/pick.js";
 import { getConversationForUser, sendMessage, markRead, unreadCounts } from "../services/messaging.service.js";
 import { notifyMessagesRead, notifyOrderUpdated } from "../realtime/socket.js";
-import { notifyMessageNotification, notifyOrderNotification } from "../services/notification.service.js";
+import { notifyMessageNotification, notifyOrderNotification, createInAppNotification } from "../services/notification.service.js";
 import { createSimulatedPayment } from "../services/payment.service.js";
 import { runInTransaction } from "../utils/transaction.js";
 
@@ -196,6 +196,15 @@ export const createCustomOffer = asyncHandler(async (req, res) => {
     conversation: convo,
     sender: req.user,
     text: `Custom Offer: ${title} (₹${price})`,
+  }).catch(() => {});
+
+  createInAppNotification({
+    userId: otherId,
+    type: "custom_offer",
+    title: "New Custom Offer Received",
+    message: `${req.user.firstName || "Freelancer"} sent you a custom offer: "${title}" (INR ${Number(price).toLocaleString()})`,
+    link: `/messages?conversation=${convo._id}`,
+    metadata: { conversationId: convo._id, messageId: message._id },
   }).catch(() => {});
 
   res.status(201).json({ success: true, message });

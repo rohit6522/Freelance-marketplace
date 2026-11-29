@@ -10,3 +10,4 @@ export { Favorite } from "./Favorite.js";
 export { Conversation } from "./Conversation.js";
 export { Message } from "./Message.js";
 export { ModerationLog } from "./ModerationLog.js";
+export { Notification, NOTIFICATION_TYPES } from "./Notification.js";
