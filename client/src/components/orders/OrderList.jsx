@@ -12,6 +12,8 @@ function metaFor(o, role) {
       return ["schedule", dueText(o.dueDate) || "In progress"];
     case "delivered":
       return ["inventory_2", `Delivered ${dayMonth(o.updatedAt)}`];
+    case "disputed":
+      return ["gavel", "Dispute filed"];
     case "completed":
       return ["check_circle", `Closed ${dayMonth(o.completedAt)}`];
     default:

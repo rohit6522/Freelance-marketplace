@@ -122,6 +122,7 @@ export default function OrdersPage() {
     ["in_progress", "In Progress", counts.in_progress],
     ["delivered", role === "client" ? "Under Review" : "Delivered", counts.delivered],
     ["revision_requested", "Revisions", counts.revision_requested],
+    ["disputed", "Disputed", counts.disputed],
     ["completed", "Completed", counts.completed],
     ["cancelled", "Cancelled", counts.cancelled],
   ];

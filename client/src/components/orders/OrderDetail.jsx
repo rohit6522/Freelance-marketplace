@@ -59,8 +59,9 @@ export default function OrderDetail({ data, role, onChanged }) {
   // Order status changes appear inside the thread as system lines
   const events = useMemo(
     () =>
-      order.statusHistory.map((h, i) => {
-        let text = ORDER_STATUS[h.status].label.toUpperCase();
+      (order.statusHistory || []).map((h, i) => {
+        const meta = ORDER_STATUS[h.status];
+        let text = (meta?.label || (h.status ? h.status.replace(/_/g, " ") : "Update")).toUpperCase();
         if (h.note) text += `: ${h.note}`;
         if (h.status === "completed") text += ` (${money(order.price)} released from escrow)`;
         if (h.status === "cancelled") text += ` (${money(order.price)} refunded)`;
@@ -98,10 +99,10 @@ export default function OrderDetail({ data, role, onChanged }) {
         </div>
         <div>
           <h2 className="font-headline-lg text-headline-lg text-on-surface uppercase tracking-tight">
-            <Link to={`/gigs/${order.gig?._id}`} className="hover:text-primary">{order.gig?.title || order.packageSnapshot.title}</Link>
+            <Link to={`/gigs/${order.gig?._id}`} className="hover:text-primary">{order.gig?.title || order.packageSnapshot?.title}</Link>
           </h2>
           <p className="font-code-sm text-code-sm text-on-surface-variant mt-1 uppercase">
-            {order.packageTier} package // {order.packageSnapshot.title}
+            {order.packageTier} package // {order.packageSnapshot?.title}
           </p>
           <p className="font-body-md text-body-md text-on-surface-variant mt-space-sm whitespace-pre-wrap">{order.requirements}</p>
         </div>

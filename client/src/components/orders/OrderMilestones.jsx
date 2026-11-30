@@ -17,8 +17,9 @@ const PAYMENT_BADGE = {
 };
 
 export default function OrderMilestones({ order, payment }) {
-  const lastAt = (status) => [...order.statusHistory].reverse().find((h) => h.status === status)?.at;
+  const lastAt = (status) => [...(order.statusHistory || [])].reverse().find((h) => h.status === status)?.at;
   const cancelled = order.status === "cancelled";
+  const disputed = order.status === "disputed";
   const inRevision = order.status === "revision_requested";
 
   const states = STEPS.map(([key]) => {
@@ -26,7 +27,7 @@ export default function OrderMilestones({ order, payment }) {
     const done = Boolean(at) && !(inRevision && key === "delivered");
     return { at, done };
   });
-  const currentIndex = cancelled || order.status === "completed" ? -1 : states.findIndex((s) => !s.done);
+  const currentIndex = cancelled || disputed || order.status === "completed" ? -1 : states.findIndex((s) => !s.done);
   const doneCount = states.filter((s) => s.done).length;
   const pct = Math.round((doneCount / STEPS.length) * 100);
   const [badgeText, badgeColor] = PAYMENT_BADGE[payment?.status] || PAYMENT_BADGE.pending;
@@ -35,12 +36,12 @@ export default function OrderMilestones({ order, payment }) {
     <div className="bg-surface-container-lowest p-space-lg shadow-sm flex flex-col gap-space-md">
       <div className="flex items-center justify-between">
         <h3 className="font-headline-sm text-headline-sm uppercase tracking-wider text-on-surface">Execution Milestones & Audit Trail</h3>
-        <span className={`font-code-sm text-code-sm ${cancelled ? "text-error font-bold" : "text-on-surface-variant"}`}>
-          {cancelled ? "CANCELLED" : `${pct}% PROGRESS`}
+        <span className={`font-code-sm text-code-sm ${cancelled ? "text-error font-bold" : disputed ? "text-amber-400 font-bold" : "text-on-surface-variant"}`}>
+          {cancelled ? "CANCELLED" : disputed ? "DISPUTED" : `${pct}% PROGRESS`}
         </span>
       </div>
       <div className="w-full h-2 bg-surface-container-low flex" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
-        <div className={`h-full ${cancelled ? "bg-error" : "bg-primary"}`} style={{ width: `${pct}%` }} />
+        <div className={`h-full ${cancelled ? "bg-error" : disputed ? "bg-amber-400" : "bg-primary"}`} style={{ width: `${pct}%` }} />
       </div>
 
       <div className="flex flex-col gap-space-md mt-space-xs">
@@ -72,6 +73,17 @@ export default function OrderMilestones({ order, payment }) {
             </div>
           );
         })}
+        {disputed && (
+          <div className="flex items-start gap-space-md bg-amber-500/10 border border-amber-500/30 p-space-sm text-on-surface">
+            <div className="w-7 h-7 bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0">
+              <Icon name="gavel" className="text-body-md" />
+            </div>
+            <div>
+              <h4 className="font-label-md text-label-md uppercase text-amber-400 font-bold">Order in dispute</h4>
+              <p className="font-body-sm text-body-sm text-on-surface-variant">{order.dispute?.reason || "This order is being audited by GigCraft dispute resolution."}</p>
+            </div>
+          </div>
+        )}
         {cancelled && (
           <div className="flex items-start gap-space-md bg-error-container p-space-sm text-on-error-container">
             <div className="w-7 h-7 bg-error text-on-error flex items-center justify-center shrink-0"><Icon name="close" className="text-body-md" /></div>

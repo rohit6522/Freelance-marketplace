@@ -102,4 +102,28 @@ describe("OrderDetail", () => {
     expect(orderService.downloadInvoice).toHaveBeenCalledTimes(1);
     expect(orderService.downloadInvoice).toHaveBeenCalledWith("o123", "GC-AB12CD");
   });
+
+  it("renders safely without crashing when statusHistory contains disputed or unknown status", () => {
+    const disputedData = {
+      ...mockData,
+      order: {
+        ...mockData.order,
+        status: "disputed",
+        statusHistory: [
+          { status: "pending", at: "2026-11-20T10:00:00Z" },
+          { status: "in_progress", at: "2026-11-21T10:00:00Z" },
+          { status: "disputed", at: "2026-11-22T12:00:00Z", note: "Delivery incomplete" },
+          { status: "unknown_custom_status", at: "2026-11-22T13:00:00Z" },
+        ],
+      },
+    };
+
+    render(
+      <MemoryRouter>
+        <OrderDetail data={disputedData} role="client" onChanged={() => {}} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText(/ID: GC-AB12CD/i)).toBeInTheDocument();
+  });
 });

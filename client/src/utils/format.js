@@ -133,6 +133,7 @@ export const ORDER_STATUS = {
   in_progress: { label: "In Progress", chip: "bg-tertiary text-surface-container-lowest" },
   delivered: { label: "Delivered", clientLabel: "Awaiting Review", chip: "bg-secondary-fixed text-on-surface" },
   revision_requested: { label: "Revision Requested", chip: "bg-error-container text-on-error-container" },
+  disputed: { label: "Disputed", chip: "bg-amber-500/20 text-amber-300 border border-amber-500/40" },
   completed: { label: "Completed", chip: "bg-primary-container text-on-primary-container" },
   cancelled: { label: "Cancelled", chip: "bg-surface-dim text-on-surface-variant" },
 };
