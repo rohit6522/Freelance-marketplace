@@ -17,6 +17,7 @@ vi.mock("react-router-dom", async () => {
 vi.mock("../services/gigService", () => ({
   gigService: {
     list: vi.fn(),
+    getSuggestions: vi.fn().mockResolvedValue({}),
   },
 }));
 

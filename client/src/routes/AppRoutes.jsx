@@ -37,19 +37,15 @@ export default function AppRoutes() {
     <Routes>
       <Route element={<MainLayout />}>
         <Route index element={<HomePage />} />
+        <Route path="explore" element={<ExplorePage />} />
+        <Route path="gigs/:id" element={<GigDetailPage />} />
+        <Route path="freelancers/:id" element={<FreelancerProfilePage />} />
         <Route path="about" element={<InfoPage pageKey="about" />} />
         <Route path="help" element={<InfoPage pageKey="help" />} />
         <Route path="escrow" element={<InfoPage pageKey="escrow" />} />
         <Route path="guidelines" element={<InfoPage pageKey="guidelines" />} />
         <Route path="terms" element={<InfoPage pageKey="terms" />} />
         <Route path="privacy" element={<InfoPage pageKey="privacy" />} />
-
-        {/* Explore, Gigs and Profiles require login */}
-        <Route element={<ProtectedRoute />}>
-          <Route path="explore" element={<ExplorePage />} />
-          <Route path="gigs/:id" element={<GigDetailPage />} />
-          <Route path="freelancers/:id" element={<FreelancerProfilePage />} />
-        </Route>
 
         {/* Clients and freelancers only */}
         <Route element={<ProtectedRoute roles={["client", "freelancer"]} />}>

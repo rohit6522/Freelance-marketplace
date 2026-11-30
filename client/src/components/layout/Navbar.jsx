@@ -73,7 +73,7 @@ export default function Navbar() {
       <div className="h-16 max-w-7xl mx-auto px-margin-sm lg:px-margin flex items-center justify-between gap-space-md">
         <div className="flex items-center gap-space-md">
           <Logo />
-          <SearchBox className="hidden md:flex" />
+          {location.pathname !== "/" && <SearchBox className="hidden md:flex" />}
         </div>
 
         <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Main">
@@ -146,7 +146,7 @@ export default function Navbar() {
       {/* Mobile menu */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-outline-variant bg-surface-container-lowest p-space-md space-y-space-md">
-          <SearchBox className="flex md:hidden" />
+          {location.pathname !== "/" && <SearchBox className="flex md:hidden" />}
           <nav className="flex flex-col gap-space-sm" aria-label="Mobile">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} className={navClass}>

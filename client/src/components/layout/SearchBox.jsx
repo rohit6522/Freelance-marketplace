@@ -4,7 +4,8 @@ import Icon from "../ui/Icon";
 import { gigService } from "../../services/gigService";
 import { money } from "../../utils/format";
 
-export default function SearchBox({ className = "" }) {
+export default function SearchBox({ className = "", variant = "default", placeholder }) {
+  const isHero = variant === "hero";
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const [q, setQ] = useState(params.get("q") || "");
@@ -144,9 +145,16 @@ export default function SearchBox({ className = "" }) {
       <form
         onSubmit={submit}
         role="search"
-        className="flex items-center border border-outline bg-surface-container-lowest w-full relative"
+        className={
+          isHero
+            ? "flex items-center border border-outline-variant bg-surface-container-low focus-within:border-primary focus-within:ring-1 focus-within:ring-primary shadow-[2px_2px_0px_#0b1c30] w-full relative transition-all"
+            : "flex items-center border border-outline bg-surface-container-lowest w-full relative"
+        }
       >
-        <Icon name="search" className="text-outline px-space-xs text-body-md" />
+        <Icon
+          name="search"
+          className={isHero ? "text-secondary pl-3.5 pr-2 text-xl" : "text-outline px-space-xs text-body-md"}
+        />
         <input
           type="text"
           value={q}
@@ -159,9 +167,13 @@ export default function SearchBox({ className = "" }) {
           }}
           onKeyDown={handleKeyDown}
           maxLength={100}
-          aria-label="Search services, talent, or gigs"
-          placeholder="Search services, talent, or gigs..."
-          className="bg-transparent text-on-surface placeholder:text-outline font-body-sm text-body-sm px-space-xs py-1.5 focus:outline-none w-full md:w-64 lg:w-80"
+          aria-label={placeholder || (isHero ? "What service are you looking for today?" : "Search services, talent, or gigs")}
+          placeholder={placeholder || (isHero ? "What service are you looking for today? (e.g. React, Logo, AI...)" : "Search services, talent, or gigs...")}
+          className={
+            isHero
+              ? "bg-transparent text-on-surface placeholder:text-outline font-body-md text-body-md py-3 pr-4 focus:outline-none w-full"
+              : "bg-transparent text-on-surface placeholder:text-outline font-body-sm text-body-sm px-space-xs py-1.5 focus:outline-none w-full md:w-64 lg:w-80"
+          }
           autoComplete="off"
         />
         {loading && (
@@ -169,9 +181,14 @@ export default function SearchBox({ className = "" }) {
         )}
         <button
           type="submit"
-          className="bg-primary text-on-primary font-label-sm text-label-sm px-space-md py-1.5 border-l border-primary hover:bg-primary-container hover:text-on-primary-container transition-colors uppercase shrink-0"
+          className={
+            isHero
+              ? "bg-primary text-on-primary font-label-md text-label-md px-6 py-3 border-l border-primary hover:bg-primary-container font-bold uppercase shrink-0 transition-colors flex items-center gap-1.5"
+              : "bg-primary text-on-primary font-label-sm text-label-sm px-space-md py-1.5 border-l border-primary hover:bg-primary-container hover:text-on-primary-container transition-colors uppercase shrink-0"
+          }
         >
-          Search
+          <span>Search</span>
+          {isHero && <Icon name="arrow_forward" />}
         </button>
       </form>
 
@@ -179,7 +196,11 @@ export default function SearchBox({ className = "" }) {
       {isOpen && hasSuggestions && (
         <div
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border-2 border-primary shadow-xl z-50 overflow-hidden divide-y divide-outline-variant text-left"
+          className={
+            isHero
+              ? "absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border-2 border-primary shadow-[4px_4px_0px_#0b1c30] z-50 overflow-hidden divide-y divide-outline-variant text-left"
+              : "absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border-2 border-primary shadow-xl z-50 overflow-hidden divide-y divide-outline-variant text-left"
+          }
         >
           {/* Typo tolerance 'Did you mean?' hint */}
           {suggestions.didYouMean && (

@@ -4,6 +4,7 @@ import Icon from "../components/ui/Icon";
 import SEO from "../components/common/SEO";
 import GigCard from "../components/gig/GigCard";
 import SkeletonBlocks from "../components/ui/SkeletonBlocks";
+import SearchBox from "../components/layout/SearchBox";
 import { gigService } from "../services/gigService";
 import { useCategories } from "../hooks/useCategories";
 import { useAuth } from "../hooks/useAuth";
@@ -53,7 +54,6 @@ export default function HomePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const categories = useCategories();
-  const [searchQuery, setSearchQuery] = useState("");
   const [featuredGigs, setFeaturedGigs] = useState([]);
   const [loadingGigs, setLoadingGigs] = useState(true);
   const [howItWorksTab, setHowItWorksTab] = useState("clients"); // 'clients' | 'freelancers'
@@ -79,15 +79,6 @@ export default function HomePage() {
       active = false;
     };
   }, []);
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    if (!searchQuery.trim()) {
-      navigate("/explore");
-      return;
-    }
-    navigate(`/explore?q=${encodeURIComponent(searchQuery.trim())}`);
-  };
 
   return (
     <div className="w-full">
@@ -119,29 +110,10 @@ export default function HomePage() {
               Clear package pricing, transparent milestone delivery, instant PDF tax invoices, and locked escrow payments.
             </p>
 
-            {/* Hero Search Box */}
-            <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-2 mb-space-md">
-              <div className="relative flex-1">
-                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-secondary">
-                  <Icon name="search" />
-                </span>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="What service are you looking for today? (e.g. React, Logo, AI...)"
-                  className="w-full pl-11 pr-4 py-3 bg-surface-container-low border border-outline-variant focus:border-primary focus:ring-1 focus:ring-primary text-on-surface font-body-md text-body-md shadow-[2px_2px_0px_#0b1c30] transition-colors"
-                  aria-label="Search services"
-                />
-              </div>
-              <button
-                type="submit"
-                className="px-6 py-3 bg-primary text-on-primary font-label-md text-label-md uppercase tracking-wider font-bold border border-primary hover:bg-primary-container shadow-[2px_2px_0px_#0b1c30] transition-all flex items-center justify-center gap-2"
-              >
-                <span>Search</span>
-                <Icon name="arrow_forward" />
-              </button>
-            </form>
+            {/* Hero Search Box with Live Autocomplete */}
+            <div className="mb-space-md">
+              <SearchBox variant="hero" />
+            </div>
 
             {/* Popular search tags */}
             <div className="flex flex-wrap items-center gap-space-xs text-on-surface-variant font-body-sm text-body-sm">
