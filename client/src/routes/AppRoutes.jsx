@@ -4,7 +4,8 @@ import AuthLayout from "../layouts/AuthLayout";
 import DashboardLayout from "../layouts/DashboardLayout";
 import ProtectedRoute from "./ProtectedRoute";
 import GuestRoute from "./GuestRoute";
-import ExplorePage from "../pages/ExplorePage"; // the landing page stays in the main bundle
+import ExplorePage from "../pages/ExplorePage";
+import HomePage from "../pages/HomePage";
 import { lazyPage } from "../utils/lazyPage";
 
 const LoginPage = lazyPage(() => import("../pages/LoginPage"));
@@ -35,7 +36,7 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route element={<MainLayout />}>
-        <Route index element={<Navigate to="/explore" replace />} />
+        <Route index element={<HomePage />} />
         <Route path="explore" element={<ExplorePage />} />
         <Route path="gigs/:id" element={<GigDetailPage />} />
         <Route path="freelancers/:id" element={<FreelancerProfilePage />} />
