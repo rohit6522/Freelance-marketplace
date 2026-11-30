@@ -542,6 +542,11 @@ export default function GigDetailPage() {
                         {ctaLabel}
                         {!ctaDisabled && <Icon name="arrow_forward" className="text-headline-sm" />}
                       </button>
+                      {!user && (
+                        <p className="text-center font-code-sm text-code-sm text-on-surface-variant pt-0.5">
+                          Log in or join free to order with Escrow protection
+                        </p>
+                      )}
                       <button
                         type="button" onClick={() => compareRef.current?.scrollIntoView({ behavior: "smooth" })}
                         className="w-full bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider py-space-sm font-bold hover:bg-surface-container-highest"
