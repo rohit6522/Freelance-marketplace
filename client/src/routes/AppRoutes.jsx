@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useParams } from "react-router-dom";
 import MainLayout from "../layouts/MainLayout";
 import AuthLayout from "../layouts/AuthLayout";
 import DashboardLayout from "../layouts/DashboardLayout";
@@ -32,6 +32,11 @@ const AdminLogPage = lazyPage(() => import("../pages/dashboard/AdminLogPage"));
 const InfoPage = lazyPage(() => import("../pages/InfoPage"));
 const AdminCategoriesPage = lazyPage(() => import("../pages/dashboard/AdminCategoriesPage"));
 
+function LegacyGigEditRedirect() {
+  const { id } = useParams();
+  return <Navigate to={`/dashboard/gigs/${id}/edit`} replace />;
+}
+
 export default function AppRoutes() {
   return (
     <Routes>
@@ -46,6 +51,8 @@ export default function AppRoutes() {
         <Route path="guidelines" element={<InfoPage pageKey="guidelines" />} />
         <Route path="terms" element={<InfoPage pageKey="terms" />} />
         <Route path="privacy" element={<InfoPage pageKey="privacy" />} />
+        <Route path="my-gigs" element={<Navigate to="/dashboard/gigs" replace />} />
+        <Route path="my-gigs/edit/:id" element={<LegacyGigEditRedirect />} />
 
         {/* Clients and freelancers only */}
         <Route element={<ProtectedRoute roles={["client", "freelancer"]} />}>

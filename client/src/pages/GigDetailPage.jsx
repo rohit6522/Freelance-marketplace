@@ -169,7 +169,7 @@ export default function GigDetailPage() {
               <span>SELLER PREVIEW // You are viewing your own published gig as clients see it</span>
             </div>
             <Link
-              to={`/my-gigs/edit/${gig._id}`}
+              to={`/dashboard/gigs/${gig._id}/edit`}
               className="bg-primary hover:bg-primary-container text-on-primary px-3 py-1 font-label-sm text-label-sm uppercase font-bold flex items-center gap-1 transition-colors"
             >
               <Icon name="edit" className="text-body-sm" /> Edit This Gig
@@ -253,7 +253,7 @@ export default function GigDetailPage() {
               </button>
               {isOwner ? (
                 <Link
-                  to={`/my-gigs/edit/${gig._id}`}
+                  to={`/dashboard/gigs/${gig._id}/edit`}
                   className="flex-1 sm:flex-initial bg-primary text-on-primary font-label-md text-label-md uppercase tracking-wider px-space-lg py-2.5 hover:bg-primary-container font-bold flex items-center justify-center gap-1"
                 >
                   <Icon name="edit" className="text-body-md" /> Edit Gig
@@ -522,13 +522,13 @@ export default function GigDetailPage() {
                   {isOwner ? (
                     <div className="space-y-space-xs">
                       <Link
-                        to={`/my-gigs/edit/${gig._id}`}
+                        to={`/dashboard/gigs/${gig._id}/edit`}
                         className="w-full bg-primary text-on-primary font-headline-sm text-headline-sm uppercase tracking-wider py-space-md font-bold hover:bg-primary-container shadow-sm flex items-center justify-center gap-2 text-center"
                       >
                         <Icon name="edit" className="text-headline-sm" /> Edit This Gig
                       </Link>
                       <Link
-                        to="/my-gigs"
+                        to="/dashboard/gigs"
                         className="w-full bg-surface-container-high text-on-surface font-label-md text-label-md uppercase tracking-wider py-space-sm font-bold hover:bg-surface-container-highest flex items-center justify-center gap-2 text-center"
                       >
                         <Icon name="dashboard" className="text-body-sm" /> Back to My Gigs
