@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
-export default function Logo({ to = "/explore" }) {
+export default function Logo({ to = "/" }) {
   const [showImage, setShowImage] = useState(true);
   return (
     <Link to={to} className="flex items-center gap-space-xs group">
