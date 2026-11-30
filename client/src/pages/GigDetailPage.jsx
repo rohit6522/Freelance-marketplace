@@ -5,6 +5,7 @@ import Icon from "../components/ui/Icon";
 import Avatar from "../components/ui/Avatar";
 import StarRating from "../components/ui/StarRating";
 import CheckoutModal from "../components/gig/CheckoutModal";
+import AuthModal from "../components/auth/AuthModal";
 import ReviewsPanel from "../components/reviews/ReviewsPanel";
 import { useAuth } from "../hooks/useAuth";
 import { useFavorites } from "../hooks/useFavorites";
@@ -32,6 +33,8 @@ export default function GigDetailPage() {
   const [tier, setTier] = useState("standard");
   const [imgIndex, setImgIndex] = useState(0);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [postAuthAction, setPostAuthAction] = useState(null); // "order" | "contact"
   const [openFaq, setOpenFaq] = useState(0);
   const compareRef = useRef(null);
 
@@ -92,18 +95,36 @@ export default function GigDetailPage() {
   else if (user && user.role !== "client") { ctaLabel = "Client account required"; ctaDisabled = true; }
   else if (!user) ctaLabel = "Log in to order";
 
-  const goLogin = () => navigate("/login", { state: { from: location } });
-  const onContinue = () => (user ? setCheckoutOpen(true) : goLogin());
+  const openAuth = (action) => {
+    setPostAuthAction(action);
+    setAuthModalOpen(true);
+  };
+  const onContinue = () => (user ? setCheckoutOpen(true) : openAuth("order"));
 
-  const contactSeller = async () => {
-    if (!user) return goLogin();
-    if (user.role !== "client") return toast.error("Only client accounts can message a seller.");
+  const contactSeller = async (targetUser = user) => {
+    if (!targetUser) return openAuth("contact");
+    if (targetUser.role !== "client") return toast.error("Only client accounts can message a seller.");
     try {
       const convo = await conversationService.start({ gigId: gig._id });
       navigate(`/messages?conversation=${convo._id}`);
     } catch (err) {
       toast.error(err.message);
     }
+  };
+
+  const handleAuthSuccess = async (authUser) => {
+    setAuthModalOpen(false);
+    const activeUser = authUser || user;
+    if (postAuthAction === "order") {
+      if (!activeUser || activeUser.role === "client") {
+        setCheckoutOpen(true);
+      } else {
+        toast.error("You are signed in as a Freelancer. Only Client accounts can place orders.");
+      }
+    } else if (postAuthAction === "contact") {
+      await contactSeller(activeUser);
+    }
+    setPostAuthAction(null);
   };
 
   const selectTier = (t) => {
@@ -611,6 +632,17 @@ export default function GigDetailPage() {
       </div>
 
       {checkoutOpen && <CheckoutModal open={checkoutOpen} onClose={() => setCheckoutOpen(false)} gig={gig} tier={tier} />}
+
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => {
+          setAuthModalOpen(false);
+          setPostAuthAction(null);
+        }}
+        onSuccess={handleAuthSuccess}
+        initialMode="signin"
+        defaultRole="client"
+      />
     </div>
   );
 }
