@@ -1,5 +1,24 @@
 // Reusable India-focused formatting utilities
 
+export const CURRENCY_CONFIG = {
+  INR: { code: "INR", symbol: "₹", rate: 1.0, locale: "en-IN" },
+  USD: { code: "USD", symbol: "$", rate: 0.0118, locale: "en-US" },
+  EUR: { code: "EUR", symbol: "€", rate: 0.0109, locale: "de-DE" },
+  GBP: { code: "GBP", symbol: "£", rate: 0.0091, locale: "en-GB" },
+  AED: { code: "AED", symbol: "AED ", rate: 0.043, locale: "en-AE" },
+  CAD: { code: "CAD", symbol: "CA$", rate: 0.016, locale: "en-CA" },
+  AUD: { code: "AUD", symbol: "AU$", rate: 0.018, locale: "en-AU" },
+};
+
+export function getActiveCurrencyCode() {
+  try {
+    if (typeof window !== "undefined" && window.localStorage) {
+      return localStorage.getItem("gigcraft-currency") || "INR";
+    }
+  } catch {}
+  return "INR";
+}
+
 export const formatIndianNumber = (n, options = {}) => {
   const num = Number(n || 0);
   return num.toLocaleString("en-IN", {
@@ -8,13 +27,25 @@ export const formatIndianNumber = (n, options = {}) => {
   });
 };
 
-export const formatCurrency = (n, { includeDecimals = false } = {}) => {
+export const formatCurrency = (n, { includeDecimals = false, currencyCode } = {}) => {
+  const code = currencyCode || getActiveCurrencyCode();
+  const config = CURRENCY_CONFIG[code] || CURRENCY_CONFIG.INR;
   const num = Number(n || 0);
-  const formatted = num.toLocaleString("en-IN", {
-    minimumFractionDigits: includeDecimals ? 2 : 0,
-    maximumFractionDigits: includeDecimals ? 2 : 2,
+
+  if (code === "INR") {
+    const formatted = num.toLocaleString("en-IN", {
+      minimumFractionDigits: includeDecimals ? 2 : 0,
+      maximumFractionDigits: includeDecimals ? 2 : 2,
+    });
+    return `₹${formatted}`;
+  }
+
+  const converted = num * config.rate;
+  const formatted = converted.toLocaleString(config.locale, {
+    minimumFractionDigits: includeDecimals || converted < 100 ? 2 : 0,
+    maximumFractionDigits: 2,
   });
-  return `₹${formatted}`;
+  return `${config.symbol}${formatted}`;
 };
 
 export const money = formatCurrency;
