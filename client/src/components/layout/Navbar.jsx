@@ -57,7 +57,6 @@ export default function Navbar() {
 
   const isAdmin = user?.role === "admin";
   const links = [
-    { to: "/", label: "Home", show: true },
     { to: "/explore", label: "Explore Gigs", show: true },
     { to: "/orders", label: "My Orders", show: Boolean(user) && !isAdmin },
     {
