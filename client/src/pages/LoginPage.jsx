@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import Icon from "../components/ui/Icon";
@@ -22,6 +22,7 @@ const trustCards = [
 ];
 
 export default function LoginPage() {
+  const location = useLocation();
   const {
     login,
     loginWithGoogle,
@@ -164,6 +165,12 @@ export default function LoginPage() {
               <p className="font-body-md text-body-md text-on-surface-variant mt-1">
                 Access your digital contracts, active sprints, and milestone disbursements.
               </p>
+              {location.state?.from && (
+                <div className="mt-space-md p-space-sm bg-primary/10 border border-primary/30 text-primary flex items-center gap-2 font-body-sm text-body-sm">
+                  <Icon name="lock" className="text-body-lg shrink-0" />
+                  <span>Sign in or create an account to explore services and hire talent.</span>
+                </div>
+              )}
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm mb-space-lg">
