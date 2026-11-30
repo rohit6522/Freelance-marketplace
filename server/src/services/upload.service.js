@@ -20,6 +20,25 @@ export async function uploadBuffer(buffer, { folder, resourceType = "image", tra
   });
 }
 
+export async function uploadFromUrl(imageUrl, { folder, resourceType = "image", transformation } = {}) {
+  if (!isCloudinaryConfigured) {
+    return { secure_url: imageUrl, public_id: null };
+  }
+  return new Promise((resolve, reject) => {
+    cloudinary.uploader.upload(
+      imageUrl,
+      {
+        folder: `gigcraft/${folder}`,
+        resource_type: resourceType,
+        unique_filename: true,
+        use_filename: false,
+        ...(transformation ? { transformation } : {}),
+      },
+      (err, result) => (err ? reject(err) : resolve(result))
+    );
+  });
+}
+
 export async function deleteAsset(publicId, resourceType = "image") {
   if (!publicId || !isCloudinaryConfigured) return;
   try {

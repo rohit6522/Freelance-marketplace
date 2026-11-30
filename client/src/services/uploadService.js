@@ -14,4 +14,9 @@ export const uploadService = {
     const { data } = await api.post(`/uploads/image?purpose=${purpose}`, form);
     return data.image; // { url, publicId }
   },
+
+  async imageUrl(url, purpose = "gig") {
+    const { data } = await api.post("/uploads/image-url", { url, purpose });
+    return data.image; // { url, publicId }
+  },
 };
