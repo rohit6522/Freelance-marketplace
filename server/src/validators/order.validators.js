@@ -11,6 +11,10 @@ export const createOrderRules = [
   header("idempotency-key").optional().isString().matches(/^[A-Za-z0-9_-]{8,64}$/).withMessage("Invalid Idempotency-Key"),
   body("expectedPrice").optional().isFloat({ min: 0 }).withMessage("Invalid expected price"),
   body("addonIds").optional().isArray({ max: 5 }).withMessage("Maximum 5 add-ons"),
+  body("paymentMethod").optional().isIn(["simulated", "razorpay"]).withMessage("Invalid payment method"),
+  body("razorpayOrderId").optional().isString().trim(),
+  body("razorpayPaymentId").optional().isString().trim(),
+  body("razorpaySignature").optional().isString().trim(),
 ];
 
 export const listOrdersRules = [

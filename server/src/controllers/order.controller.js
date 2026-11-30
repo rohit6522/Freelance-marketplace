@@ -9,6 +9,7 @@ import { recalcGigStats, recalcFreelancerStats } from "../services/rating.servic
 import { notifyOrderUpdated } from "../realtime/socket.js";
 import { notifyOrderNotification } from "../services/notification.service.js";
 import { generateInvoicePdf } from "../services/invoice.service.js";
+import { verifyRazorpaySignature } from "../services/razorpay.service.js";
 
 const csv = (v) => (typeof v === "string" ? v.split(",").map((s) => s.trim()).filter(Boolean) : []);
 
@@ -28,8 +29,33 @@ async function loadOrder(id, user, session) {
 // POST /api/orders  (client) - checkout: price comes from the gig, never the request
 // ---------------------------------------------------------------------------
 export const createOrder = asyncHandler(async (req, res) => {
-  const { gigId, tier, requirements, expectedPrice, addonIds = [] } = req.body;
+  const {
+    gigId,
+    tier,
+    requirements,
+    expectedPrice,
+    addonIds = [],
+    paymentMethod = "simulated",
+    razorpayOrderId,
+    razorpayPaymentId,
+    razorpaySignature,
+  } = req.body;
   const idempotencyKey = req.get("Idempotency-Key") || undefined;
+
+  // If Razorpay payment method is chosen, verify cryptographic signature first
+  if (paymentMethod === "razorpay") {
+    if (!razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
+      throw new ApiError(400, "Razorpay payment verification parameters are required.");
+    }
+    const valid = verifyRazorpaySignature({
+      razorpay_order_id: razorpayOrderId,
+      razorpay_payment_id: razorpayPaymentId,
+      razorpay_signature: razorpaySignature,
+    });
+    if (!valid) {
+      throw new ApiError(400, "Invalid Razorpay payment verification signature.");
+    }
+  }
 
   // The same checkout request sent again (double-click, retry, second tab) returns the first order instead of creating another
   const replayIfSeen = async () => {
@@ -40,7 +66,13 @@ export const createOrder = asyncHandler(async (req, res) => {
       throw new ApiError(409, "This Idempotency-Key was already used for a different order");
     }
     const payment = await Payment.findOne({ order: prior._id }).lean();
-    res.status(200).json({ success: true, order: prior, payment, replayed: true, notice: "Simulated payment: no real money was charged." });
+    res.status(200).json({
+      success: true,
+      order: prior,
+      payment,
+      replayed: true,
+      notice: payment?.provider === "razorpay" ? "Razorpay test payment held in Escrow." : "Simulated payment: no real money was charged.",
+    });
     return true;
   };
   if (await replayIfSeen()) return;
@@ -87,7 +119,27 @@ export const createOrder = asyncHandler(async (req, res) => {
         statusHistory: [{ status: "pending", by: req.user._id, note: "Order placed" }],
       });
       await order.save({ session });
-      const payment = await createSimulatedPayment({ order, session });
+
+      let payment;
+      if (paymentMethod === "razorpay") {
+        payment = new Payment({
+          order: order._id,
+          payer: order.client,
+          payee: order.freelancer,
+          amount: order.price,
+          currency: "INR",
+          status: "held",
+          provider: "razorpay",
+          isSimulated: true, // test mode
+          transactionRef: razorpayPaymentId,
+          razorpayOrderId,
+          razorpayPaymentId,
+        });
+        await payment.save({ session });
+      } else {
+        payment = await createSimulatedPayment({ order, session });
+      }
+
       return { order, payment };
     });
   } catch (err) {
@@ -102,7 +154,7 @@ export const createOrder = asyncHandler(async (req, res) => {
     success: true,
     order: created.order,
     payment: created.payment,
-    notice: "Simulated payment: no real money was charged.",
+    notice: paymentMethod === "razorpay" ? "Razorpay test payment held in Escrow." : "Simulated payment: no real money was charged.",
   });
 });
 

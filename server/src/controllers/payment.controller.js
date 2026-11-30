@@ -1,5 +1,73 @@
-import { Payment } from "../models/index.js";
+import { Gig, Payment, User } from "../models/index.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
+import { ApiError } from "../utils/ApiError.js";
+import {
+  createRazorpayOrder,
+  isRazorpayConfigured,
+} from "../services/razorpay.service.js";
+
+// GET /api/payments/razorpay/config
+export const getRazorpayConfig = asyncHandler(async (req, res) => {
+  res.json({
+    success: true,
+    configured: isRazorpayConfigured(),
+    keyId: process.env.RAZORPAY_KEY_ID || null,
+  });
+});
+
+// POST /api/payments/razorpay/order  (client)
+export const createRazorpayOrderHandler = asyncHandler(async (req, res) => {
+  const { gigId, tier, addonIds = [] } = req.body;
+
+  if (req.user.role !== "client") {
+    throw new ApiError(403, "Only clients can initiate checkout orders");
+  }
+
+  const gig = await Gig.findById(gigId);
+  if (!gig || gig.status !== "published") {
+    throw new ApiError(404, "Gig not found or unavailable");
+  }
+  if (String(gig.freelancer) === String(req.user._id)) {
+    throw new ApiError(400, "You cannot purchase your own gig");
+  }
+
+  const seller = await User.findById(gig.freelancer).select("isActive");
+  if (!seller?.isActive) {
+    throw new ApiError(404, "Gig seller account is unavailable");
+  }
+
+  const pkg = gig.packages?.[tier];
+  if (!pkg) {
+    throw new ApiError(400, "Invalid package tier selected");
+  }
+
+  const selectedAddons = (gig.addons || []).filter((a) =>
+    (addonIds || []).map(String).includes(String(a._id))
+  );
+  const addonsPrice = selectedAddons.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+  const finalPrice = pkg.price + addonsPrice;
+
+  const rzpOrder = await createRazorpayOrder({
+    amount: finalPrice,
+    currency: "INR",
+    receipt: `order_${String(gigId).slice(-6)}_${Date.now().toString().slice(-6)}`,
+    notes: {
+      gigId: String(gigId),
+      tier,
+      clientId: String(req.user._id),
+      freelancerId: String(gig.freelancer),
+    },
+  });
+
+  res.status(200).json({
+    success: true,
+    keyId: rzpOrder.keyId,
+    orderId: rzpOrder.orderId,
+    amount: rzpOrder.amount, // in paise
+    currency: rzpOrder.currency,
+    displayPrice: finalPrice,
+  });
+});
 
 // GET /api/payments/mine
 // Client: what they paid.  Freelancer: what they earned. Powers the Earnings / vault widgets.

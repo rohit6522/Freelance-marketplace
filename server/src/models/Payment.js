@@ -13,6 +13,8 @@ const paymentSchema = new mongoose.Schema(
     provider: { type: String, default: "simulated" },
     isSimulated: { type: Boolean, default: true }, // never a real transaction
     transactionRef: { type: String, unique: true, sparse: true },
+    razorpayOrderId: { type: String, index: true, sparse: true },
+    razorpayPaymentId: { type: String, index: true, sparse: true },
     releasedAt: Date,
   },
   { timestamps: true }
