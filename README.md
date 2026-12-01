@@ -2,7 +2,7 @@
 
 > A full-stack, India-focused freelance marketplace connecting clients and freelancers under deterministic milestone contracts. Built with React, Node.js, Express, MongoDB, and Tailwind CSS.
 
-🌐 **Live Demo:** [freelance-marketplace-react.onrender.com](https://freelance-marketplace-react.onrender.com)  
+🌐 **Live Demo:** [freelance-marketplace-f38u.onrender.com](https://freelance-marketplace-f38u.onrender.com)  
 📂 **GitHub Repository:** [github.com/rohit6522/Freelance-marketplace-react](https://github.com/rohit6522/Freelance-marketplace-react)
 
 ---

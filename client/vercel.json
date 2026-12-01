@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://freelance-marketplace-react.onrender.com/api/:path*" },
+    { "source": "/api/:path*", "destination": "https://freelance-marketplace-f38u.onrender.com/api/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

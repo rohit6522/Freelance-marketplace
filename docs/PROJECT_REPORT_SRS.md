@@ -29,7 +29,7 @@
 | **Version** | 3.0 (Final Academic Release) |
 | **Status** | Approved & Complete |
 | **Repository** | [https://github.com/rohit6522/Freelance-marketplace-react](https://github.com/rohit6522/Freelance-marketplace-react) |
-| **Deployed Link** | [https://freelance-marketplace-react.onrender.com/explore](https://freelance-marketplace-react.onrender.com/explore) |
+| **Deployed Link** | [https://freelance-marketplace-f38u.onrender.com/explore](https://freelance-marketplace-f38u.onrender.com/explore) |
 
 ---
 
@@ -402,7 +402,7 @@ The complete source code, git history, client/server modules, and automated test
 The live, fully functional cloud application is deployed on Render and accessible worldwide at:
 
 🌐 **Live Deployed Application:**  
-[https://freelance-marketplace-react.onrender.com/explore](https://freelance-marketplace-react.onrender.com/explore)
+[https://freelance-marketplace-f38u.onrender.com/explore](https://freelance-marketplace-f38u.onrender.com/explore)
 
 ---
 

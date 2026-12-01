@@ -84,7 +84,7 @@ export function injectSeoTags(html = "", metadata = {}) {
 /**
  * Builds robots.txt content.
  */
-export function buildRobotsTxt(origin = "https://freelance-marketplace-react.onrender.com") {
+export function buildRobotsTxt(origin = "https://freelance-marketplace-f38u.onrender.com") {
   return [
     "# GigCraft Robots.txt",
     "User-agent: *",
@@ -109,7 +109,7 @@ export function buildRobotsTxt(origin = "https://freelance-marketplace-react.onr
 /**
  * Builds XML Sitemap for search engines.
  */
-export function buildSitemapXml(origin = "https://freelance-marketplace-react.onrender.com", gigs = [], categories = []) {
+export function buildSitemapXml(origin = "https://freelance-marketplace-f38u.onrender.com", gigs = [], categories = []) {
   const base = origin.replace(/\/+$/, "");
   const now = new Date().toISOString().split("T")[0];
 

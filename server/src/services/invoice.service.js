@@ -370,7 +370,7 @@ export function generateInvoicePdf(order, payment = null) {
       doc.fillColor(primaryColor)
         .font("Helvetica-Bold")
         .fontSize(7.5)
-        .text("GigCraft Platform Protocol  •  support@gigcraft.com  •  https://freelance-marketplace-react.onrender.com", leftMargin, footerY + 32, { align: "center", width: contentWidth });
+        .text("GigCraft Platform Protocol  •  support@gigcraft.com  •  https://freelance-marketplace-f38u.onrender.com", leftMargin, footerY + 32, { align: "center", width: contentWidth });
 
       doc.end();
     } catch (err) {
