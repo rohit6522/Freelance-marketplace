@@ -11,6 +11,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { useCategories } from "../../hooks/useCategories";
 import { conversationService } from "../../services/conversationService";
 import { useSocketEvent } from "../../hooks/useSocketEvent";
+import { useAnimatedPresence } from "../../hooks/useAnimatedPresence";
 
 const navClass = ({ isActive }) =>
   `font-label-md text-label-md transition-colors py-1 ${isActive
@@ -24,6 +25,7 @@ export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const { mounted: mobileMounted, closing: mobileClosing, ref: mobileMenuRef } = useAnimatedPresence(mobileOpen);
 
   // Close the mobile menu on navigation
   useEffect(() => setMobileOpen(false), [location.pathname]);
@@ -145,25 +147,33 @@ export default function Navbar() {
       </div>
 
       {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="lg:hidden border-t border-outline-variant bg-surface-container-lowest p-space-md space-y-space-md">
-          {location.pathname !== "/" && <SearchBox className="flex md:hidden" />}
-          <nav className="flex flex-col gap-space-sm" aria-label="Mobile">
-            {links.map((l) => (
-              <NavLink key={l.to} to={l.to} className={navClass}>
-                {l.label}
-              </NavLink>
-            ))}
-            <div className="pt-2">
-              <InstallAppButton />
+      {mobileMounted && (
+        <div
+          ref={mobileMenuRef}
+          data-closing={mobileClosing ? "true" : undefined}
+          className="ui-accordion lg:hidden border-t border-outline-variant bg-surface-container-lowest"
+        >
+          <div className="ui-accordion-inner">
+            <div className="p-space-md space-y-space-md">
+              {location.pathname !== "/" && <SearchBox className="flex md:hidden" />}
+              <nav className="flex flex-col gap-space-sm" aria-label="Mobile">
+                {links.map((l) => (
+                  <NavLink key={l.to} to={l.to} className={navClass}>
+                    {l.label}
+                  </NavLink>
+                ))}
+                <div className="pt-2">
+                  <InstallAppButton />
+                </div>
+                {!user && (
+                  <>
+                    <Link to="/login" className="font-label-md text-label-md text-on-surface py-1">Log in</Link>
+                    <Link to="/register" className="font-label-md text-label-md text-primary font-bold py-1">Join GigCraft</Link>
+                  </>
+                )}
+              </nav>
             </div>
-            {!user && (
-              <>
-                <Link to="/login" className="font-label-md text-label-md text-on-surface py-1">Log in</Link>
-                <Link to="/register" className="font-label-md text-label-md text-primary font-bold py-1">Join GigCraft</Link>
-              </>
-            )}
-          </nav>
+          </div>
         </div>
       )}
     </header>

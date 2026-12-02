@@ -14,7 +14,9 @@ export default function MainLayout() {
       <main className="w-full pt-[6.75rem] bg-background min-h-screen">
         <ErrorBoundary resetKey={pathname}>
           <Suspense fallback={<PageLoader />}>
-            <Outlet />
+            <div key={pathname} className="ui-page-enter">
+              <Outlet />
+            </div>
           </Suspense>
         </ErrorBoundary>
       </main>

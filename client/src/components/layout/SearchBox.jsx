@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Icon from "../ui/Icon";
 import { gigService } from "../../services/gigService";
+import { useAnimatedPresence } from "../../hooks/useAnimatedPresence";
 import { money } from "../../utils/format";
 
 export default function SearchBox({ className = "", variant = "default", placeholder }) {
@@ -139,6 +140,9 @@ export default function SearchBox({ className = "", variant = "default", placeho
       suggestions.categories?.length > 0 ||
       suggestions.tags?.length > 0 ||
       suggestions.gigs?.length > 0);
+  const { mounted: showDropdown, closing: closingDropdown, ref: dropdownRef } = useAnimatedPresence(
+    Boolean(isOpen && hasSuggestions)
+  );
 
   return (
     <div ref={boxRef} className={`relative ${className}`}>
@@ -193,13 +197,16 @@ export default function SearchBox({ className = "", variant = "default", placeho
       </form>
 
       {/* Autocomplete / Suggestions Dropdown */}
-      {isOpen && hasSuggestions && (
+      {showDropdown && hasSuggestions && (
         <div
+          ref={dropdownRef}
+          data-origin="center"
+          data-closing={closingDropdown ? "true" : undefined}
           role="listbox"
           className={
             isHero
-              ? "absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border-2 border-primary shadow-[4px_4px_0px_#0b1c30] z-50 overflow-hidden divide-y divide-outline-variant text-left"
-              : "absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border-2 border-primary shadow-xl z-50 overflow-hidden divide-y divide-outline-variant text-left"
+              ? "ui-dropdown absolute left-0 right-0 top-full mt-1.5 bg-surface-container-lowest border-2 border-primary shadow-[4px_4px_0px_#0b1c30] z-50 overflow-hidden divide-y divide-outline-variant text-left"
+              : "ui-dropdown absolute left-0 right-0 top-full mt-1 bg-surface-container-lowest border-2 border-primary shadow-xl z-50 overflow-hidden divide-y divide-outline-variant text-left"
           }
         >
           {/* Typo tolerance 'Did you mean?' hint */}

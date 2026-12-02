@@ -6,6 +6,7 @@ import Icon from "../ui/Icon";
 import FieldError from "../ui/FieldError";
 import { GithubIcon, GoogleIcon } from "../ui/BrandIcons";
 import { useAuth } from "../../hooks/useAuth";
+import { useAnimatedPresence } from "../../hooks/useAnimatedPresence";
 
 const EMAIL_RX = /^\S+@\S+\.\S+$/;
 
@@ -27,6 +28,7 @@ export default function AuthModal({
   const panelRef = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
+  const { mounted, closing, ref: backdropRef } = useAnimatedPresence(isOpen);
 
   const {
     login,
@@ -83,7 +85,7 @@ export default function AuthModal({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!mounted) return null;
 
   const handleFormSubmit = async (values) => {
     setServerError("");
@@ -193,8 +195,10 @@ export default function AuthModal({
 
   return createPortal(
     <div
+      ref={backdropRef}
+      data-closing={closing ? "true" : undefined}
       role="presentation"
-      className="fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto bg-[rgba(11,28,48,0.7)] backdrop-blur-xs"
+      className="ui-backdrop fixed inset-0 z-[70] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto bg-[rgba(11,28,48,0.7)] backdrop-blur-xs"
       onMouseDown={(e) => e.target === e.currentTarget && onClose()}
     >
       <div
@@ -202,8 +206,9 @@ export default function AuthModal({
         tabIndex={-1}
         role="dialog"
         aria-modal="true"
+        data-closing={closing ? "true" : undefined}
         aria-label={mode === "signin" ? "Sign in to GigCraft" : "Join GigCraft"}
-        className="relative w-full max-w-4xl my-auto bg-surface-container-lowest border-2 border-on-surface shadow-[8px_8px_0px_#0b1c30] flex flex-col md:flex-row overflow-hidden focus:outline-none"
+        className="ui-modal-panel relative w-full max-w-4xl my-auto bg-surface-container-lowest border-2 border-on-surface shadow-[8px_8px_0px_#0b1c30] flex flex-col md:flex-row overflow-hidden focus:outline-none"
       >
         {/* Top-right close button */}
         <button

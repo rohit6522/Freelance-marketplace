@@ -3,6 +3,7 @@ import toast from "react-hot-toast";
 import Icon from "../ui/Icon";
 import { LEVELS } from "../../utils/format";
 import { useCurrency } from "../../contexts/CurrencyContext";
+import { useAnimatedPresence } from "../../hooks/useAnimatedPresence";
 
 const box = "w-[18px] h-[18px] border border-on-surface rounded-none";
 const labelCls = "flex items-center gap-space-xs cursor-pointer group py-0.5";
@@ -15,6 +16,8 @@ const QUICK_RANGES = [
 ];
 
 function Section({ id, title, index, last, isOpen, onToggle, activeBadge, children }) {
+  const { mounted, closing, ref } = useAnimatedPresence(isOpen);
+
   return (
     <div className={last ? "" : "pb-space-sm border-b border-outline-variant"}>
       <button
@@ -22,7 +25,7 @@ function Section({ id, title, index, last, isOpen, onToggle, activeBadge, childr
         onClick={onToggle}
         aria-expanded={isOpen}
         aria-controls={`filter-section-${id}`}
-        className="w-full flex items-center justify-between py-1.5 text-left group hover:text-primary transition-colors focus:outline-none"
+        className="w-full flex items-center justify-between py-1.5 text-left group hover:text-primary transition-colors focus:outline-none cursor-pointer"
       >
         <div className="flex items-center gap-2 min-w-0 pr-2">
           <span className="font-label-md text-label-md uppercase tracking-wider text-on-surface font-bold group-hover:text-primary truncate">
@@ -37,15 +40,24 @@ function Section({ id, title, index, last, isOpen, onToggle, activeBadge, childr
         <div className="flex items-center gap-1.5 shrink-0 text-on-surface-variant group-hover:text-primary">
           <span className="text-outline font-code-sm text-code-sm">[{index}]</span>
           <Icon
-            name={isOpen ? "expand_less" : "expand_more"}
-            className="text-[18px] transition-transform duration-150"
+            name="expand_more"
+            className={`text-[18px] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
           />
         </div>
       </button>
 
-      {isOpen && (
-        <div id={`filter-section-${id}`} className="pt-space-xs pb-1 space-y-space-xs font-body-sm text-body-sm text-on-surface">
-          {children}
+      {mounted && (
+        <div
+          ref={ref}
+          id={`filter-section-${id}`}
+          data-closing={closing ? "true" : undefined}
+          className="ui-accordion"
+        >
+          <div className="ui-accordion-inner">
+            <div className="pt-space-xs pb-1 space-y-space-xs font-body-sm text-body-sm text-on-surface">
+              {children}
+            </div>
+          </div>
         </div>
       )}
     </div>

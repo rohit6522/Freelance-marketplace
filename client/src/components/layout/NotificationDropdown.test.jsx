@@ -88,6 +88,7 @@ describe("NotificationDropdown", () => {
     const bellBtn = screen.getByRole("button", { name: /notifications/i });
     await user.click(bellBtn);
 
+    expect(screen.getByRole("dialog", { name: /notifications/i })).toHaveClass("ui-dropdown");
     expect(screen.getByText("Notifications")).toBeInTheDocument();
     expect(screen.getByText("New Order #1234")).toBeInTheDocument();
     expect(screen.getByText("You have a new order")).toBeInTheDocument();

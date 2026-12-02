@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "../ui/Icon";
 import Avatar from "../ui/Avatar";
@@ -6,17 +7,24 @@ import { LEVELS, money, fullName } from "../../utils/format";
 
 export default function GigCard({ gig }) {
   const { isSaved, toggle } = useFavorites();
+  const [popping, setPopping] = useState(false);
   const saved = isSaved(gig._id);
   const level = gig.sellerLevel ? LEVELS[gig.sellerLevel] : null;
   const express = gig.minDeliveryDays === 1;
 
+  const handleToggleSave = () => {
+    setPopping(true);
+    setTimeout(() => setPopping(false), 300);
+    toggle(gig._id);
+  };
+
   return (
-    <article className="bg-surface-container-lowest border border-outline-variant hover:border-on-surface hover:shadow-[3px_3px_0px_#0b1c30] transition-all flex flex-col justify-between group">
+    <article className="bg-surface-container-lowest border border-outline-variant hover:border-on-surface hover:shadow-[3px_3px_0px_#0b1c30] transition-all duration-200 flex flex-col justify-between group">
       <div>
         <div className="relative w-full h-48 bg-surface-container-high overflow-hidden border-b border-outline-variant">
           <Link to={`/gigs/${gig._id}`} aria-label={gig.title} className="block w-full h-full">
             {gig.thumbnail ? (
-              <img src={gig.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover" />
+              <img src={gig.thumbnail} alt="" loading="lazy" className="w-full h-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]" />
             ) : (
               <div className="w-full h-full flex items-center justify-center text-outline">
                 <Icon name="image" className="text-5xl" />
@@ -31,13 +39,13 @@ export default function GigCard({ gig }) {
           <button
             type="button" aria-pressed={saved}
             aria-label={saved ? "Remove from saved gigs" : "Save gig"}
-            onClick={() => toggle(gig._id)}
-            className={`absolute top-2 right-2 w-8 h-8 border flex items-center justify-center transition-colors ${saved
+            onClick={handleToggleSave}
+            className={`absolute top-2 right-2 w-8 h-8 border flex items-center justify-center transition-colors cursor-pointer ${saved
                 ? "bg-error text-on-error border-error"
                 : "bg-surface-container-lowest border-on-surface text-on-surface hover:bg-error hover:text-on-error hover:border-error"
               }`}
           >
-            <Icon name="favorite" filled={saved} className="text-[18px]" />
+            <Icon name="favorite" filled={saved} className={`text-[18px] ${popping ? "ui-heart-pop" : ""}`} />
           </button>
           <div className="absolute bottom-2 left-2 bg-surface-container-lowest border border-on-surface px-1.5 py-0.5 flex items-center gap-1 pointer-events-none">
             <Icon name={express ? "bolt" : "schedule"} className="text-[14px] text-primary" />

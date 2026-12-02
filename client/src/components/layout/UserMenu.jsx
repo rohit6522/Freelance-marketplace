@@ -5,6 +5,7 @@ import Avatar from "../ui/Avatar";
 import Icon from "../ui/Icon";
 import { useAuth } from "../../hooks/useAuth";
 import { useClickOutside } from "../../hooks/useClickOutside";
+import { useAnimatedPresence } from "../../hooks/useAnimatedPresence";
 
 export default function UserMenu() {
   const { user, logout } = useAuth();
@@ -13,6 +14,7 @@ export default function UserMenu() {
   const ref = useRef(null);
   const close = useCallback(() => setOpen(false), []);
   useClickOutside(ref, close);
+  const { mounted, closing, ref: menuRef } = useAnimatedPresence(open);
 
   const handleLogout = async () => {
     setOpen(false);
@@ -28,16 +30,21 @@ export default function UserMenu() {
         onClick={() => setOpen((o) => !o)}
         aria-haspopup="menu"
         aria-expanded={open}
-        className="flex items-center gap-space-xs"
+        className="flex items-center gap-space-xs cursor-pointer active:scale-95 transition-transform"
       >
         <Avatar user={user} />
-        <Icon name="expand_more" className="text-outline text-body-sm hidden sm:inline-block" />
+        <Icon
+          name="expand_more"
+          className={`text-outline text-body-sm hidden sm:inline-block transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
-      {open && (
+      {mounted && (
         <div
+          ref={menuRef}
+          data-closing={closing ? "true" : undefined}
           role="menu"
-          className="absolute right-0 top-full mt-2 w-60 bg-surface-container-lowest border border-on-surface shadow-[3px_3px_0px_#0b1c30] z-50"
+          className="ui-dropdown absolute right-0 top-full mt-2 w-60 bg-surface-container-lowest border border-on-surface shadow-[3px_3px_0px_#0b1c30] z-50"
         >
           <div className="p-space-md border-b border-outline-variant">
             <div className="font-label-md text-label-md text-on-surface truncate">

@@ -5,6 +5,7 @@ import Icon from "../ui/Icon";
 import { notificationService } from "../../services/notificationService";
 import { useSocketEvent } from "../../hooks/useSocketEvent";
 import { useClickOutside } from "../../hooks/useClickOutside";
+import { useAnimatedPresence } from "../../hooks/useAnimatedPresence";
 import { shortDate } from "../../utils/format";
 
 function timeAgo(date) {
@@ -37,8 +38,10 @@ export default function NotificationDropdown() {
   const [notifications, setNotifications] = useState([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [ringing, setRinging] = useState(false);
   const ref = useRef(null);
   const navigate = useNavigate();
+  const { mounted, closing, ref: panelRef } = useAnimatedPresence(open);
 
   const close = useCallback(() => setOpen(false), []);
   useClickOutside(ref, close);
@@ -62,6 +65,8 @@ export default function NotificationDropdown() {
   useSocketEvent("notification:new", (newNotif) => {
     setNotifications((prev) => [newNotif, ...prev]);
     setUnreadCount((c) => c + 1);
+    setRinging(true);
+    setTimeout(() => setRinging(false), 650);
     toast((t) => (
       <div
         onClick={() => {
@@ -117,21 +122,23 @@ export default function NotificationDropdown() {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={unreadCount ? `${unreadCount} unread notifications` : "Notifications"}
-        className="relative p-1 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer"
+        className="relative p-1 text-on-surface-variant hover:text-on-surface transition-colors cursor-pointer active:scale-95"
       >
-        <Icon name="notifications" className="text-body-lg" />
+        <Icon name="notifications" className={`text-body-lg transition-transform ${ringing ? "ui-bell-ring text-primary" : ""}`} />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 bg-primary text-on-primary text-[10px] font-bold rounded-full flex items-center justify-center px-1 shadow-sm">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 bg-primary text-on-primary text-[10px] font-bold rounded-full flex items-center justify-center px-1 shadow-sm transition-transform">
             {unreadCount > 9 ? "9+" : unreadCount}
           </span>
         )}
       </button>
 
-      {open && (
+      {mounted && (
         <div
+          ref={panelRef}
+          data-closing={closing ? "true" : undefined}
           role="dialog"
           aria-label="Notifications"
-          className="absolute right-0 top-full mt-2 w-80 sm:w-96 bg-surface-container-lowest border border-on-surface shadow-[4px_4px_0px_#0b1c30] z-50 overflow-hidden"
+          className="ui-dropdown absolute right-0 top-full mt-2 w-80 sm:w-96 bg-surface-container-lowest border border-on-surface shadow-[4px_4px_0px_#0b1c30] z-50 overflow-hidden"
         >
           {/* Header */}
           <div className="p-space-sm sm:p-space-md border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
@@ -169,13 +176,14 @@ export default function NotificationDropdown() {
                 </p>
               </div>
             ) : (
-              notifications.map((n) => {
+              notifications.map((n, idx) => {
                 const conf = TYPE_CONFIG[n.type] || TYPE_CONFIG.system;
                 return (
                   <div
                     key={n._id}
                     onClick={() => handleItemClick(n)}
-                    className={`p-space-sm sm:p-space-md flex items-start gap-space-sm hover:bg-surface-container-low transition-colors cursor-pointer relative ${
+                    style={{ animationDelay: `${Math.min(idx * 30, 180)}ms` }}
+                    className={`ui-stagger-item p-space-sm sm:p-space-md flex items-start gap-space-sm hover:bg-surface-container-low transition-colors cursor-pointer relative ${
                       !n.isRead ? "bg-primary/5" : ""
                     }`}
                   >
